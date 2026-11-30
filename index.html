@@ -730,6 +730,15 @@ async function submitForm() {
     return;
   }
 
+  // El teléfono tiene que incluir el código de área (mínimo 10 dígitos) para poder contactar por WhatsApp
+  if (telefono.replace(/\D/g, '').length < 10) {
+    const elTel = document.getElementById('f-telefono');
+    elTel.style.borderColor = '#f05a28';
+    elTel.focus();
+    alert('Ingresá tu celular con código de área, por ejemplo 11 5975 0008.');
+    return;
+  }
+
   const btn = document.getElementById('submit-btn');
   btn.disabled = true;
   btn.textContent = 'Enviando...';
