@@ -146,7 +146,7 @@ fbq('track', 'PageView');
 
 <script>
 const SUPABASE_URL = 'https://xxscdrwkoutlualpveif.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh4c2Nkcndrb3V0bHVhbHB2ZWlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk0MDkyMTcsImV4cCI6MjEwNDk4NTIxN30.BNM3dg0jFTxjNuhlJPLAjMcGBv1ZbkmLOMm_A9wOk68';
+const SUPABASE_KEY = 'sb_publishable_Xeo-OUrMUXCj-V9XeHt_YA_Gu8Rc1ue';
 
 // IMPORTANTE: este formulario se puede embeber en cualquier sitio.
 // Sugerido: agregar aquí el nombre del sitio/canal donde está embebido
@@ -225,6 +225,15 @@ async function submitForm() {
       const el = document.getElementById(id);
       el.style.borderColor = val ? 'transparent' : '#f05a28';
     });
+    return;
+  }
+
+  // El teléfono tiene que incluir el código de área (mínimo 10 dígitos) para poder contactar por WhatsApp
+  if (telefono.replace(/\D/g, '').length < 10) {
+    const elTel = document.getElementById('f-telefono');
+    elTel.style.borderColor = '#f05a28';
+    elTel.focus();
+    alert('Ingresá tu celular con código de área, por ejemplo 11 5975 0008.');
     return;
   }
 
