@@ -2421,6 +2421,19 @@ async function exportarLiquidacionPortal() {
 // ══════════════════════════════════════════════════════════════════
 // DOCUMENTOS
 // ══════════════════════════════════════════════════════════════════
+// Documentos en bucket privado: se abren con un link temporal de 5 minutos (la sesión decide si se puede ver)
+function docAttr(u) { return encodeURIComponent(String(u || '')).replace(/'/g, '%27'); }
+async function abrirDocumento(url) {
+  const u = String(url || '');
+  const m = u.match(/\/storage\/v1\/object\/(?:public|sign)\/documentos\/([^?#]+)/);
+  if (!m) { if (/^https?:\/\//.test(u)) window.open(u, '_blank', 'noopener'); return; }
+  const w = window.open('', '_blank'); // se abre antes de esperar, para que el navegador no lo bloquee
+  if (w) w.opener = null;
+  const { data, error } = await sbClient.storage.from('documentos').createSignedUrl(decodeURIComponent(m[1]), 300);
+  if (error || !data || !data.signedUrl) { if (w) w.close(); alert('No se pudo abrir el documento.'); return; }
+  if (w) w.location.href = data.signedUrl; else window.open(data.signedUrl, '_blank', 'noopener');
+}
+
 async function loadDocumentosPortal() {
   if (!sbClient || !userEmail) return;
   const { data: usuario } = await sbClient.from('usuarios').select('id').eq('email', userEmail).maybeSingle();
@@ -2445,7 +2458,7 @@ async function loadDocumentosPortal() {
         '<div style="font-size:11px;color:var(--text3);margin-top:2px">' + formatDatePortal(d.created_at?.split('T')[0]) + (d.observacion ? ' · ' + d.observacion : '') + '</div>' +
       '</div>' +
       '<div class="badge ' + (estadoColors[d.estado] || 'badge-gray') + '">' + d.estado + '</div>' +
-      (d.url_storage ? '<a href="' + d.url_storage + '" target="_blank" style="font-size:12px;color:var(--blue);font-weight:600;text-decoration:none">Ver ↗</a>' : '') +
+      (d.url_storage ? '<a href="#" onclick="abrirDocumento(decodeURIComponent(\'' + docAttr(d.url_storage) + '\'));return false" style="font-size:12px;color:var(--blue);font-weight:600;text-decoration:none">Ver ↗</a>' : '') +
     '</div>';
   }).join('');
 }
@@ -3071,7 +3084,7 @@ async function loadLiquidacionFSPortal() {
     html += '<td style="padding:10px 12px"><span style="background:' + (isPaga ? '#dcfce7' : '#f1f5f9') + ';color:' + (estadoColors[c.estado] || '#94a3b8') + ';border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700">' + c.estado.toUpperCase() + '</span></td>';
     let pagoInfo = isPaga && c.fecha_pago ? formatDatePortal(c.fecha_pago) : '—';
     if (isPaga && c.tx_hash && c.tx_hash.startsWith('http')) {
-      pagoInfo += ' <a href="' + c.tx_hash + '" target="_blank" style="color:#22c55e;font-weight:700;font-size:11px">📎 Comprobante ↗</a>';
+      pagoInfo += ' <a href="#" onclick="abrirDocumento(decodeURIComponent(\'' + docAttr(c.tx_hash) + '\'));return false" style="color:#22c55e;font-weight:700;font-size:11px">📎 Comprobante ↗</a>';
     }
     html += '<td style="padding:10px 12px;font-size:12px;color:#22c55e">' + pagoInfo + '</td>';
     html += '</tr>';
